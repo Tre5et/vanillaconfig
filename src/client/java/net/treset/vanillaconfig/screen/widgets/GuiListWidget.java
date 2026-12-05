@@ -3,8 +3,8 @@ package net.treset.vanillaconfig.screen.widgets;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvents;
@@ -59,9 +59,9 @@ public class GuiListWidget extends GuiClickableWidget {
         if(this.config.isSlider()) {
 
             if(this.isMouseDown && this.mouseWentDownOver) {
-                double mousePercentage = Math.max(0D, Math.min(1D,
-                        (mouseX - this.screenX - 4) / (double)(this.getWidth() - 8)
-                ));
+                double mousePercentage = Math.clamp(
+                        (mouseX - this.screenX - 4) / (double) (this.getWidth() - 8)
+                        , 0D, 1D);
 
                 int mouseValue = (int)Math.rint(
                         mousePercentage
@@ -78,7 +78,7 @@ public class GuiListWidget extends GuiClickableWidget {
 
             Identifier identifier = this.isHoveredOver(mouseX, mouseY) || this.selected ? SLIDER_HANDLE_HIGHLIGHTED : SLIDER_HANDLE;
 
-            ctx.blitSprite(RenderPipelines.GUI_TEXTURED, identifier, this.screenX + sliderPos, this.screenY, 8, 20);
+            ctx.blitSprite(GuiPipeline.TEXTURED, identifier, this.screenX + sliderPos, this.screenY, 8, 20);
         } else isMouseDown = false;
 
         return success;
@@ -109,7 +109,7 @@ public class GuiListWidget extends GuiClickableWidget {
     @Override
     public void onClickL() {
         if(!this.config.isSlider()) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             config.increment(true);
         }
         this.mouseWentDownOver = true;
@@ -118,7 +118,7 @@ public class GuiListWidget extends GuiClickableWidget {
     @Override
     public void onClickR() {
         if(!this.config.isSlider()) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             config.increment(false);
         }
     }
@@ -134,7 +134,7 @@ public class GuiListWidget extends GuiClickableWidget {
         if(this.config.isSlider() && button == InputConstants.MOUSE_BUTTON_LEFT && isMouseDown) {
             isMouseDown = false;
             if(mouseWentDownOver) {
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 mouseWentDownOver = false;
             }
         }

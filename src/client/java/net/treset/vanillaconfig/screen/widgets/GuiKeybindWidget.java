@@ -88,12 +88,12 @@ public class GuiKeybindWidget extends GuiTypableWidget {
         if(input.key() == InputConstants.KEY_BACKSPACE) {
             this.removeLastChar();
         } else if(input.isConfirmation()) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             this.setFocused(false);
             this.save();
             TextTools.narrateLiteral(this.getSaveNarration());
         } else if(input.isEscape()) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             this.reset();
             TextTools.narrateLiteral(this.getResetNarration());
         } else {
