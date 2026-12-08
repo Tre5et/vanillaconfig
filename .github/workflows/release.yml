@@ -19,13 +19,19 @@ jobs:
       - name: Build
         run: gradle build
 
-      - uses: Kir-Antipov/mc-publish@v3.3.1
+      - name: Publish GitHub
+        uses: Kir-Antipov/mc-publish@v3.3.1
         with:
+          github-token: ${{ secrets.GITHUB_TOKEN }}
 
+      - name: Publish Modrinth
+        uses: Kir-Antipov/mc-publish@v3.3.1
+        with:
           modrinth-id: vtYpD93u
           modrinth-token: ${{ secrets.MODRINTH_TOKEN }}
 
+      - name: Publish CurseForge
+        uses: Kir-Antipov/mc-publish@v3.3.1
+        with:
           curseforge-id: 615185
           curseforge-token: ${{ secrets.CURSEFORGE_TOKEN }}
-
-          github-token: ${{ secrets.GITHUB_TOKEN }}
