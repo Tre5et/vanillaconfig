@@ -4,7 +4,7 @@ import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
-import net.minecraft.client.renderer.RenderPipelines;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.resources.Identifier;
 import net.treset.vanillaconfig.config.base.BaseConfig;
 import net.treset.vanillaconfig.screen.ConfigScreen;
@@ -117,7 +117,7 @@ public class GuiClickableWidget extends GuiBaseWidget {
 
     public boolean renderTexture(GuiGraphicsExtractor ctx, int mouseX, int mouseY) {
         Identifier texture = this.getTexture(mouseX, mouseY);
-        ctx.blitSprite(RenderPipelines.GUI_TEXTURED, texture, this.screenX, this.screenY, this.width, this.getHeight()); // draw left half
+        ctx.blitSprite(GuiPipeline.TEXTURED, texture, this.screenX, this.screenY, this.width, this.getHeight()); // draw left half
         return true;
     }
     public boolean renderText(GuiGraphicsExtractor ctx, Font font) {

@@ -3,11 +3,11 @@ package net.treset.vanillaconfig.screen;
 import com.mojang.blaze3d.platform.InputConstants;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.gui.GuiPipeline;
 import net.minecraft.client.gui.screens.Screen;
 import net.minecraft.client.input.CharacterEvent;
 import net.minecraft.client.input.KeyEvent;
 import net.minecraft.client.input.MouseButtonEvent;
-import net.minecraft.client.renderer.RenderPipelines;
 import net.minecraft.client.resources.sounds.SimpleSoundInstance;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
@@ -137,22 +137,22 @@ public class ConfigScreen extends Screen {
     public int getRight() { return this.right; }
 
     @Override
-    public void extractRenderState(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractRenderState(context, mouseX, mouseY, delta);
+    public void extractRenderState(@NonNull GuiGraphicsExtractor context) {
+        super.extractRenderState(context);
 
-        this.renderOptions(context, mouseX, mouseY);
-        this.renderDoneButton(context, mouseX, mouseY);
-        this.renderTooltip(context, mouseX, mouseY);
+        this.renderOptions(context);
+        this.renderDoneButton(context);
+        this.renderTooltip(context);
         this.renderScrollbar(context);
     }
 
     @Override
-    public void extractBackground(@NonNull GuiGraphicsExtractor context, int mouseX, int mouseY, float delta) {
-        super.extractBackground(context, mouseX, mouseY, delta);
+    public void extractBackground(@NonNull GuiGraphicsExtractor context) {
+        super.extractBackground(context);
         if(this.isListBackground()) {
-            context.blitSprite(RenderPipelines.GUI_TEXTURED, MENU_LIST_BACKGROUND, 0, this.top, this.getRight(), (this.getBottom() + (int)this.getScrollHeight()), this.width, this.bottom - this.top, 32, 32);
-            context.blitSprite(RenderPipelines.GUI_TEXTURED, HEADER_SEPARATOR, 0, this.top - 2, 0, 0, this.width, 2, 32, 2);
-            context.blitSprite(RenderPipelines.GUI_TEXTURED, FOOTER_SEPARATOR, 0, this.getBottom(), 0, 0, this.width, 2, 32, 2);
+            context.blitSprite(GuiPipeline.TEXTURED, MENU_LIST_BACKGROUND, 0, this.top, this.getRight(), (this.getBottom() + (int)this.getScrollHeight()), this.width, this.bottom - this.top, 32, 32);
+            context.blitSprite(GuiPipeline.TEXTURED, HEADER_SEPARATOR, 0, this.top - 2, 0, 0, this.width, 2, 32, 2);
+            context.blitSprite(GuiPipeline.TEXTURED, FOOTER_SEPARATOR, 0, this.getBottom(), 0, 0, this.width, 2, 32, 2);
         }
         context.centeredText(font, this.config.getName(), this.width / 2, Math.round(Mth.lerp(0.5f, 0f, (float)this.top - 9)), 0xFFFFFFFF);
     }
@@ -161,7 +161,7 @@ public class ConfigScreen extends Screen {
         if(this.getScrollHeight() == 0) return;
 
         int scrollBarHeight = (int)((float)(this.getDisplayAreaHeight() * this.getDisplayAreaHeight()) / (float)this.getOptionsHeight());
-        scrollBarHeight = Mth.clamp(scrollBarHeight, this.top, this.getDisplayAreaHeight() - 8);
+        scrollBarHeight = Math.clamp(scrollBarHeight, this.top, this.getDisplayAreaHeight() - 8);
 
         this.scrollbarHeight = scrollBarHeight;
 
@@ -174,11 +174,13 @@ public class ConfigScreen extends Screen {
         int scrollAreaR = scrollAreaL + 6;
 
         context.fill(scrollAreaL, this.top, scrollAreaR , this.bottom, -16777216);
-        context.blitSprite(RenderPipelines.GUI_TEXTURED, SCROLLER, scrollAreaL, scrollBarY, 6, scrollBarHeight);
+        context.blitSprite(GuiPipeline.TEXTURED, SCROLLER, scrollAreaL, scrollBarY, 6, scrollBarHeight);
     }
 
-    private void renderOptions(GuiGraphicsExtractor ctx, int mouseX, int mouseY) {
+    private void renderOptions(GuiGraphicsExtractor ctx) {
         ctx.enableScissor(this.left, this.top, this.right, this.bottom);
+        int mouseX = ctx.mouseX();
+        int mouseY = ctx.mouseY();
         if (!this.isMouseOverOptions(mouseX, mouseY)) mouseX = mouseY = -1;
         int displayedOptions = 0;
         for (int i = 0; i < this.getWidgets().length; i++) {
@@ -193,9 +195,9 @@ public class ConfigScreen extends Screen {
         ctx.disableScissor();
     }
 
-    private void renderDoneButton(GuiGraphicsExtractor context, int mouseX, int mouseY) {
-        final Identifier WIDGETS_TEXTURE = (this.isHoveredOverDone(mouseX, mouseY) || this.currentSelected == this.getWidgets().length) ? BUTTON_HIGHLIGHT : BUTTON;
-        context.blitSprite(RenderPipelines.GUI_TEXTURED, WIDGETS_TEXTURE, this.width / 2 - 100, Math.round(Mth.lerp(0.5f, (float)this.bottom, (float)this.height - 20)), 200, 20);
+    private void renderDoneButton(GuiGraphicsExtractor context) {
+        final Identifier WIDGETS_TEXTURE = (this.isHoveredOverDone(context.mouseX(), context.mouseY()) || this.currentSelected == this.getWidgets().length) ? BUTTON_HIGHLIGHT : BUTTON;
+        context.blitSprite(GuiPipeline.TEXTURED, WIDGETS_TEXTURE, this.width / 2 - 100, Math.round(Mth.lerp(0.5f, (float)this.bottom, (float)this.height - 20)), 200, 20);
         context.centeredText(font, Component.translatable("gui.done"), this.width / 2, Math.round(Mth.lerp(0.5f, (float)this.bottom, (float)this.height - 8)), 0xFFFFFFFF);
     }
 
@@ -203,14 +205,14 @@ public class ConfigScreen extends Screen {
         return this.width / 2 - 100 <= mouseX && mouseX <= this.width / 2 + 100 && this.bottom + 5 <= mouseY && mouseY <= this.bottom + 25;
     }
 
-    private void renderTooltip(GuiGraphicsExtractor context, int mouseX, int mouseY) {
+    private void renderTooltip(GuiGraphicsExtractor context) {
         if(this.renderTooltip != null && this.renderTooltip.length > 0 && !this.renderTooltip[0].isEmpty()) {
             List<Component> texts = new ArrayList<>();
             for (String s : this.renderTooltip) {
                 if(!TextTools.translateOrDefault(s).isEmpty())
                     texts.add(Component.translatable(s));
             }
-            context.setComponentTooltipForNextFrame(font, texts, mouseX, mouseY);
+            context.setComponentTooltipForNextFrame(font, texts, context.mouseX(), context.mouseY());
             this.renderTooltip = null;
         }
     }
@@ -277,7 +279,7 @@ public class ConfigScreen extends Screen {
         this.ioInterruptRequest = false;
         if(click.button() == InputConstants.MOUSE_BUTTON_LEFT && this.getScrollHeight() != 0 && click.x() >= this.scrollbarX && click.x() <= this.scrollbarX + 6) this.scrolling = true;
         else if(click.button() == InputConstants.MOUSE_BUTTON_LEFT && this.isHoveredOverDone((int)click.x(), (int)click.y())) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             this.onClose();
         }
         else {
@@ -351,7 +353,7 @@ public class ConfigScreen extends Screen {
                 this.getWidgets()[this.currentSelected].activate();
             }
             else if(this.currentSelected == -1) {
-                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+                Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
                 this.onClose();
             }
         }

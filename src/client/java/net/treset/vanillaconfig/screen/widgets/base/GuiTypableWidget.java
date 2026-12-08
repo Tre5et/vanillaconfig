@@ -54,7 +54,7 @@ public class GuiTypableWidget extends GuiClickableWidget {
         } else if(input.isConfirmation()) {
             this.confirmText();
         } else if(input.isEscape()) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             this.setValue(this.getDefaultValue());
             TextTools.narrateLiteral(this.getResetNarration());
             this.setFocused(false);
@@ -73,7 +73,7 @@ public class GuiTypableWidget extends GuiClickableWidget {
     }
 
     public void confirmText() {
-        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+        Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
         this.setFocused(false);
         this.save();
         TextTools.narrateLiteral(this.getSaveNarration());
@@ -124,7 +124,7 @@ public class GuiTypableWidget extends GuiClickableWidget {
         if(this.isFocused()) {
             this.confirmText();
         } else {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             this.setFocused(true);
         }
     }
@@ -132,7 +132,7 @@ public class GuiTypableWidget extends GuiClickableWidget {
     @Override
     public void onClickR() {
         if(this.isFocused()) {
-            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK, 1.0F));
+            Minecraft.getInstance().getSoundManager().play(SimpleSoundInstance.forUI(SoundEvents.UI_BUTTON_CLICK));
             TextTools.narrateLiteral(this.getResetNarration());
             this.reset();
         }
